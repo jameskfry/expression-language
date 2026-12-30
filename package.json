@@ -14,6 +14,10 @@
       "default": "./lib/index.js"
     },
     "./dist/*": "./dist/*",
+    "./lib": "./lib/index.js",
+    "./lib/Semantics": "./lib/Semantics/index.js",
+    "./lib/*.js": "./lib/*.js",
+    "./lib/*": "./lib/*.js",
     "./package.json": "./package.json"
   },
   "bin": {

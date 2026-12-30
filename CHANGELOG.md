@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 ### ✨ New Features
 
@@ -21,7 +21,7 @@
   - Replaced repetitive `console.log` warnings when passing `null` for expression names with standard Node `process.emitWarning('...', 'DeprecationWarning', 'DEP_EXPR_LANG_LINT_NULL')`, deduplicated so it triggers only once per process.
 - **Modern Packaging & TypeScript Generic Evaluation**:
   - Added native ESM bundle (`dist/index.mjs`) alongside CommonJS (`lib/index.js`) and browser UMD (`dist/expression-language.min.js`).
-  - Added package `"exports"` and `"module"` map in `package.json`.
+  - Added package `"exports"` and `"module"` map in `package.json`. Files under `lib/` and `dist/` stay importable directly.
   - Enhanced TypeScript definitions with generic result types: `evaluate<T = unknown>()` and `evaluateAsync<T = unknown>()`.
 
 ## 3.0.0

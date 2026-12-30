@@ -86,6 +86,10 @@ try {
     })`);
     check(esm.status === 0 && esm.stdout === '3', 'import() of the package (ESM) works and evaluates an expression');
 
+    // files under lib/ were importable before the package had an "exports" map, and they still have to be
+    const deep = node(`const ok = ['lib', 'lib/index.js', 'lib/SyntaxError', 'lib/Provider/StringProvider.js', 'lib/Semantics'].every((p) => typeof require('${manifest.name}/' + p) === 'object'); process.stdout.write(String(ok))`);
+    check(deep.status === 0 && deep.stdout === 'true', 'the files of lib/ can still be required directly, with or without the extension');
+
     const bundle = node(`const l = require('${manifest.name}/dist/expression-language.min.js'); process.stdout.write(String(new l.ExpressionLanguage().evaluate('1 + 2')))`);
     check(bundle.status === 0 && bundle.stdout === '3', 'the minified browser bundle works');
 
