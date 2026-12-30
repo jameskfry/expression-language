@@ -142,16 +142,26 @@ let result = expressionLanguage.evaluate(expression, values);
 When expressions involve asynchronous functions, Promises in context variables, or async methods (such as fetching remote records or querying a database), evaluate them using `evaluateAsync()`:
 
 ```javascript
+import { ExpressionLanguage } from 'expression-language';
+
+const el = new ExpressionLanguage();
+
+// A function is registered as usual (it is not passed in the values); its evaluator may be async
+el.register(
+    'fetchRole',
+    (id) => `fetchRole(${id})`,
+    async (values, id) => 'admin'
+);
+
 let expression = 'user.isActive() and fetchRole(user.id) === "admin"';
 let values = {
     user: {
         id: 42,
-        isActive: async () => true
-    },
-    fetchRole: async (id) => Promise.resolve('admin')
+        isActive: async () => true   // an async method
+    }
 };
 
-let result = await expressionLanguage.evaluateAsync(expression, values);
+let result = await el.evaluateAsync(expression, values);
 // result is true
 ```
 
@@ -383,15 +393,18 @@ import { ExpressionLanguage, CompiledExpressionLanguage } from 'expression-langu
 // 1. at build time: dump the expressions you use
 const expressions = ['price * quantity > 100', 'user?.age >= 18', 'name ?? "anonymous"'];
 const source = new CompiledExpressionLanguage(new ExpressionLanguage()).dumpCompiled(expressions);
-// write `source` to expressions.compiled.js
+// write `source` to expressions.compiled.mjs
 
 // 2. at runtime: load it and evaluate as usual
-import compiled from './expressions.compiled.js';
+import compiled from './expressions.compiled.mjs';
 
 const language = new CompiledExpressionLanguage(new ExpressionLanguage(), compiled);
 language.evaluate('price * quantity > 100', { price: 10, quantity: 11 }); // true, from the compiled code
 language.evaluate('price * 2', { price: 10 });                           // not in the file: evaluated the usual way
 ```
+
+The default dump is an ES module: name the file `.mjs`, or `.js` in a package whose `package.json` has `"type": "module"`.
+For a CommonJS project, dump with `{ format: 'cjs' }` and load the file with `require()`.
 
 `dumpCompiled(expressions, options)` takes:
 
@@ -492,7 +505,7 @@ el.lint('a > 0 && myFn(foo)', ['a'], IGNORE_UNKNOWN_FUNCTIONS | IGNORE_UNKNOWN_V
 
 // By default (flags = 0), unknowns throw:
 try {
-  el.lint('myFn(foo)');
+  el.lint('myFn(foo)', []);
 } catch (e) {
   console.warn('Lint failed as expected:', e.message);
 }
@@ -516,7 +529,10 @@ let fns = el.getFunctions('max(count(items), 10) + strtoupper(name)');
 
 Both methods are also available directly on a `ParsedExpression`:
 ```javascript
-const parsed = el.parse('a + b(c)', ['a', 'c']);
+import { IGNORE_UNKNOWN_FUNCTIONS } from 'expression-language';
+
+// parse() is strict, unlike getVariables() / getFunctions(): `b` has to be registered, or unknown functions allowed
+const parsed = el.parse('a + b(c)', ['a', 'c'], IGNORE_UNKNOWN_FUNCTIONS);
 console.log(parsed.getVariables()); // ['a', 'c']
 console.log(parsed.getFunctions()); // ['b']
 ```
@@ -533,7 +549,7 @@ parsed.walk((node, parent, key) => {
 Beyond `ExpressionLanguage` and the providers, the package also exports the lower-level building blocks it's made of, for advanced use cases like catching parse errors by type, inspecting code frames, or persisting a parsed expression:
 
 ```javascript
-import { Expression, ParsedExpression, SyntaxError, CompileRuntime } from 'expression-language';
+import { ExpressionLanguage, Expression, ParsedExpression, SyntaxError, CompileRuntime } from 'expression-language';
 
 const el = new ExpressionLanguage();
 
