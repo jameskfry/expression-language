@@ -1,3 +1,4 @@
+import ExpressionLanguage from "../../ExpressionLanguage";
 import GetAttrNode from "../GetAttrNode";
 import ArrayNode from "../ArrayNode";
 import ConstantNode from "../ConstantNode";
@@ -154,6 +155,19 @@ test('evaluation keeps no state on the node: a short-circuit never leaks into th
     expect(outer.evaluate({}, {a: null})).toBeNull();
     // `a.b` is now null for real, and without a null-safe operator that must not be silently tolerated
     expect(() => outer.evaluate({}, {a: {b: null}})).toThrow('Unable to get property "c" of non-object "a?.b".');
+});
+
+test('null-safe access short-circuits on undefined the same way it does on null', async () => {
+    const el = new ExpressionLanguage();
+    const values = {obj: {a: undefined}, x: undefined};
+
+    for (const expression of ['obj?.missing?.foo', 'obj.missing?.foo', 'obj.a?.b', 'obj.a?.b()', 'obj.a?.[0]', 'x?.foo']) {
+        expect(el.evaluate(expression, values)).toBeNull();
+        await expect(el.evaluateAsync(expression, values)).resolves.toBeNull();
+    }
+
+    expect(el.evaluate('obj?.missing?.foo', {obj: {}})).toBeNull();
+    expect(() => el.evaluate('obj.a.b', values)).toThrow('Unable to get property "b" of non-object "obj.a".');
 });
 
 test('null-safe array access short-circuits on null and reads items otherwise', () => {

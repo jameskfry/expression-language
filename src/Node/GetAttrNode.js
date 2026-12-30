@@ -10,6 +10,8 @@ const dumpOf = (node) => {
     }
 };
 
+const isMissing = (value) => null === value || undefined === value;
+
 const typeOf = (value) => {
     if (null === value) {
         return 'null';
@@ -88,11 +90,11 @@ export default class GetAttrNode extends Node {
 
         switch(this.attributes.type) {
             case GetAttrNode.PROPERTY_CALL: {
-                if (null === value && (this.nodes.attribute.isNullSafe || this.attributes.is_null_coalesce)) {
+                if (isMissing(value) && (this.nodes.attribute.isNullSafe || this.attributes.is_null_coalesce)) {
                     state.shortCircuited = true;
                     return null;
                 }
-                if (null === value && state.shortCircuited) {
+                if (isMissing(value) && state.shortCircuited) {
                     return null;
                 }
 
@@ -110,11 +112,11 @@ export default class GetAttrNode extends Node {
                 return value[property];
             }
             case GetAttrNode.METHOD_CALL: {
-                if (null === value && this.nodes.attribute.isNullSafe) {
+                if (isMissing(value) && this.nodes.attribute.isNullSafe) {
                     state.shortCircuited = true;
                     return null;
                 }
-                if (null === value && state.shortCircuited) {
+                if (isMissing(value) && state.shortCircuited) {
                     return null;
                 }
 
@@ -132,12 +134,12 @@ export default class GetAttrNode extends Node {
                 return value[method].apply(value, this.nodes.fnArguments.evaluate(functions, values));
             }
             case GetAttrNode.ARRAY_CALL: {
-                if (null === value && (this.attributes.is_null_safe || state.shortCircuited)) {
+                if (isMissing(value) && (this.attributes.is_null_safe || state.shortCircuited)) {
                     state.shortCircuited = true;
                     return null;
                 }
 
-                if (null === value && this.attributes.is_null_coalesce) {
+                if (isMissing(value) && this.attributes.is_null_coalesce) {
                     return null;
                 }
 
@@ -169,11 +171,11 @@ export default class GetAttrNode extends Node {
 
         switch(this.attributes.type) {
             case GetAttrNode.PROPERTY_CALL: {
-                if (null === value && (this.nodes.attribute.isNullSafe || this.attributes.is_null_coalesce)) {
+                if (isMissing(value) && (this.nodes.attribute.isNullSafe || this.attributes.is_null_coalesce)) {
                     state.shortCircuited = true;
                     return null;
                 }
-                if (null === value && state.shortCircuited) {
+                if (isMissing(value) && state.shortCircuited) {
                     return null;
                 }
 
@@ -191,11 +193,11 @@ export default class GetAttrNode extends Node {
                 return await value[property];
             }
             case GetAttrNode.METHOD_CALL: {
-                if (null === value && this.nodes.attribute.isNullSafe) {
+                if (isMissing(value) && this.nodes.attribute.isNullSafe) {
                     state.shortCircuited = true;
                     return null;
                 }
-                if (null === value && state.shortCircuited) {
+                if (isMissing(value) && state.shortCircuited) {
                     return null;
                 }
 
@@ -217,12 +219,12 @@ export default class GetAttrNode extends Node {
                 return await value[method].apply(value, evaluatedArgs);
             }
             case GetAttrNode.ARRAY_CALL: {
-                if (null === value && (this.attributes.is_null_safe || state.shortCircuited)) {
+                if (isMissing(value) && (this.attributes.is_null_safe || state.shortCircuited)) {
                     state.shortCircuited = true;
                     return null;
                 }
 
-                if (null === value && this.attributes.is_null_coalesce) {
+                if (isMissing(value) && this.attributes.is_null_coalesce) {
                     return null;
                 }
 
